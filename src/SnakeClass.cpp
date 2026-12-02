@@ -57,7 +57,7 @@ void SnakeClass::createSnake(Adafruit_SSD1306 &display){
     }
 
     generateFoodPosition(display);
-
+    
     display.display();
     
 

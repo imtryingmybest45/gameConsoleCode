@@ -7,7 +7,9 @@
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
 #include <PaddleClass.h>
+#include <GameHarness.h>
 
+class GameHarness;
 class BallClass {
   private:
     Adafruit_SSD1306& _display;
@@ -20,15 +22,22 @@ class BallClass {
     int _prevYPos;
     int _xVel;
     int _yVel = 0;
-    int _t = 0;
-    int _delay = 0;
+    int _launchBall = 0;
 
     BallClass(Adafruit_SSD1306& display, int xVel); 
 
     void createBall(Adafruit_SSD1306& display);
-    void moveBall(Adafruit_SSD1306& display, PaddleClass &homePaddle, PaddleClass &awayPaddle);
-    void drawBall(Adafruit_SSD1306& display, int color, PaddleClass &homePaddle, PaddleClass &awayPaddle);
-    void calcVels(PaddleClass &homePaddle, PaddleClass &awayPaddle, int homepaddle);
+    void moveBall(Adafruit_SSD1306 &display, PaddleClass &homePaddle, PaddleClass &awayPaddle);
+    void moveBall(Adafruit_SSD1306 &display, PaddleClass &breakoutPaddle, GameHarness &gameHarness);
+    void drawBall(Adafruit_SSD1306& display, String color);
+    void checkPaddleCollision(PaddleClass &paddle);
+    void redrawPaddle(Adafruit_SSD1306 &display, PaddleClass &paddle);
+    void resetLaunch(Adafruit_SSD1306 &display, PaddleClass &paddle);
+
+    template <typename T>
+    int sign(T val) {
+      return (T(0) < val) - (val < T(0));
+    }
 };
 
 #endif

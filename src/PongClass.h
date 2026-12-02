@@ -20,8 +20,9 @@ class PongClass {
 
     PongClass(Adafruit_SSD1306& display); 
 
-    void gameStartup(Adafruit_SSD1306& display);
+    void gameStartup(Adafruit_SSD1306& display, PaddleClass &homePaddle, PaddleClass &awayPaddle, BallClass &ball);
     void createScoreboard(Adafruit_SSD1306& display);
+    void resetMatch(Adafruit_SSD1306& display, PaddleClass &homePaddle, PaddleClass &awayPaddle, BallClass &ball, String winner);
     void resetGame(Adafruit_SSD1306& display, PaddleClass &homePaddle, PaddleClass &awayPaddle, BallClass &ball);
 };
 

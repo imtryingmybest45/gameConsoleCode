@@ -152,7 +152,7 @@ void BreakoutClass::movePaddleLeft(Adafruit_SSD1306 &display, int xinc) {
             }
         } 
         _prevBallXPos = _ballXPos;
-        _prevBallYPos = _ballYPos;  
+        _prevBallYPos = _ballYPos;
     }
     if (_launchBall == 0){
         display.display();

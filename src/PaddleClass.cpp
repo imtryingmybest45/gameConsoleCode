@@ -7,61 +7,118 @@
 #include <Adafruit_SSD1306.h>
 #include <BallClass.h>
 
-// Constructor implementation
-PaddleClass::PaddleClass(Adafruit_SSD1306& display, int homePaddle): _display(display) {
-    _homePaddle = homePaddle;        // Store the provided pin number in the private variable
+PaddleClass::PaddleClass(Adafruit_SSD1306& display, String paddleType): _display(display){
     _display = display;
-    if (_homePaddle == 1){
-        _xPos = 5;
+    _paddleType = paddleType;
+    if (_paddleType == "breakout"){
+        _paddleLength = 18;
+        if (_paddleLength % 2 != 0){
+            _paddleLength = _paddleLength + 1;
+        }
+        _paddleRangeMin = display.width()/2 - _paddleLength/2;
+        _paddleRangeMax = display.width()/2 + _paddleLength/2;
+        _boardPos = display.height()-3;
     }
     else{
-        _xPos = display.width()-9;
+        _paddleLength = 16;
+        if (_paddleLength % 2 != 0){
+            _paddleLength = _paddleLength + 1;
+        }
+        _paddleRangeMin = display.height()/2 - _paddleLength/2;
+        _paddleRangeMax = display.height()/2 + _paddleLength/2;
+        if (_paddleType == "homePaddle"){
+            _boardPos = 5;
+        }
+        else{
+            _boardPos = display.width()-9;
+        }
     }
-    if (_paddleLength % 2 != 0){
-        _paddleLength = _paddleLength + 1;
-    }
-    _yRangeMin = display.height()/2 - _paddleLength/2;
-    _yRangeMax = display.height()/2 + _paddleLength/2;
     _activeCols = (_paddleLength > _MAX_COLUMNS) ? _MAX_COLUMNS : _paddleLength;
     _paddlePos[_activeCols];
+};
 
-}
-
-void PaddleClass::createPaddle(Adafruit_SSD1306 &display) {
-    drawPaddle(display, 0, 1);
-    //display.display();
-}
-
-void PaddleClass::movePaddleDown(Adafruit_SSD1306 &display, int yinc) {
+void PaddleClass::movePaddleDown(Adafruit_SSD1306 &display, int increment) {
     if (_paddlePos[_paddleLength-1] <= display.height()-2){
-        drawPaddle(display, 0, 0);
-        drawPaddle(display, yinc, 1);
+        drawPaddle(display, 0, "BLACK");
+        drawPaddle(display, increment, "WHITE");
     }
 }
 
-void PaddleClass::movePaddleUp(Adafruit_SSD1306 &display, int yinc) {
+void PaddleClass::movePaddleUp(Adafruit_SSD1306 &display, int increment) {
     if (_paddlePos[0] >= 3){
-        drawPaddle(display, 0, 0);
-        drawPaddle(display, -yinc, 1);
+        drawPaddle(display, 0, "BLACK");
+        drawPaddle(display, -increment, "WHITE");
     }
 }
 
-void PaddleClass::drawPaddle(Adafruit_SSD1306 &display, int yInc, int color){
-    _yRangeMin = _yRangeMin + yInc;
-    _yRangeMax = _yRangeMax + yInc;
+void PaddleClass::movePaddleRight(Adafruit_SSD1306 &display, BallClass &breakoutBall, int increment) {
+    if (_paddlePos[_paddleLength-1] <= display.width()-2){
+        drawPaddle(display, 0, "BLACK");
+        drawPaddle(display, increment, "WHITE");
+    }
+    if (breakoutBall._launchBall == 0){
+        breakoutBall.drawBall(display,"BLACK");
+        breakoutBall._xPos = _paddlePos[_paddleLength/2];
+        breakoutBall.drawBall(display,"WHITE");
+        breakoutBall._prevXPos = breakoutBall._xPos;
+        breakoutBall._prevYPos = breakoutBall._yPos;  
+    }
+    if (breakoutBall._launchBall == 0){
+        display.display();
+    }
+}
+
+void PaddleClass::movePaddleLeft(Adafruit_SSD1306 &display, BallClass &breakoutBall, int increment) {
+    if (_paddlePos[0] >= 2){
+        drawPaddle(display, 0, "BLACK");
+        drawPaddle(display, -increment, "WHITE");
+    }
+    if (breakoutBall._launchBall == 0){
+        breakoutBall.drawBall(display, "BLACK");
+        breakoutBall._xPos = _paddlePos[_paddleLength/2];
+        breakoutBall.drawBall(display, "WHITE"); 
+        breakoutBall._prevXPos = breakoutBall._xPos;
+        breakoutBall._prevYPos = breakoutBall._yPos;
+    }
+    if (breakoutBall._launchBall == 0){
+        display.display();
+    }
+}
+
+void PaddleClass::drawPaddle(Adafruit_SSD1306 &display, int increment, String color){
+    _paddleRangeMin = _paddleRangeMin + increment;
+    _paddleRangeMax = _paddleRangeMax + increment;
     int yInd = 0;
-    for (int x = _xPos; x <= _xPos + 1; x++){
-        for (int y = _yRangeMin; y < _yRangeMax; y++) {
-            if (color == 1){
-                display.drawPixel(x, y, SSD1306_WHITE);
-                _paddlePos[yInd] = y;
+
+    if (_paddleType == "breakout"){
+        for (int y = _boardPos; y <= _boardPos + 1; y++){   
+            for (int x = _paddleRangeMin; x < _paddleRangeMax; x++) {
+                if (color == "WHITE"){
+                    display.drawPixel(x, y, SSD1306_WHITE);
+                    _paddlePos[yInd] = x;
+                }
+                else{
+                    display.drawPixel(x, y, SSD1306_BLACK);
+                }
+                yInd++;
             }
-            else{
-                display.drawPixel(x, y, SSD1306_BLACK);
-            }
-            yInd++;
+            yInd = 0;
         }
-        yInd = 0;
+    }
+    else{
+        for (int x = _boardPos; x <= _boardPos + 1; x++){
+            for (int y = _paddleRangeMin; y < _paddleRangeMax; y++) {
+                if (color == "WHITE"){
+                    display.drawPixel(x, y, SSD1306_WHITE);
+                    _paddlePos[yInd] = y;
+                }
+                else{
+                    display.drawPixel(x, y, SSD1306_BLACK);
+                }
+                yInd++;
+            }
+            yInd = 0;
+        }
     }
 }
 
@@ -79,7 +136,7 @@ void PaddleClass::moveAwayPaddle(Adafruit_SSD1306 &display, BallClass &ball){
     else if (ball._xVel > 0 && (ball._xPos == endTracking || ball._xPos-1 == endTracking) && _calcFlag){
         _counter = 0;
         _t = 0;
-        int t = floor((_xPos - endTracking)/abs(ball._xVel));
+        int t = floor((_boardPos - endTracking)/abs(ball._xVel));
         int y0 = ball._yPos;
         int y;
         int vy = ball._yVel;
@@ -104,11 +161,9 @@ void PaddleClass::moveAwayPaddle(Adafruit_SSD1306 &display, BallClass &ball){
             _delt = _paddlePos[random(2,_paddleLength-2)] - y;
             _counter = floor(abs(_delt/_paddleVel))-randInt;
         }
-        //_counter = floor(abs(_delt/_paddleVel))-randInt;
         _calcFlag = 0;
     }
     else if (ball._xVel > 0 && ball._xPos >= endTracking){
-        //display.drawPixel(endTracking, 32, SSD1306_WHITE);
         _calcFlag = 1;
         if (_t < _counter){
             if (_delt > 0){
