@@ -124,6 +124,8 @@ void BallClass::checkPaddleCollision(PaddleClass &paddle){
     int left;
     int inc;
     int velMag = 2;
+    int paddleStart;
+    int paddleEnd;
     delt = floor(paddle._paddleLength/5);
     left = paddle._paddleLength - 5*delt;
     inc = ceil(left/2);
@@ -131,13 +133,17 @@ void BallClass::checkPaddleCollision(PaddleClass &paddle){
         pos = _xPos;
         primaryVel = velMag*sign(_yVel);
         secondaryVel = _xVel;
+        paddleStart = 1;
+        paddleEnd = 2;
     }
     else{
         pos = _yPos;
         primaryVel = velMag*sign(_xVel);
         secondaryVel = _yVel;
+        paddleStart = 0;
+        paddleEnd = 1;
     }
-    if (pos >= paddle._paddlePos[0] && pos <= paddle._paddlePos[delt+inc-1]){
+    if (pos >= paddle._paddlePos[0]-paddleStart && pos <= paddle._paddlePos[delt+inc-1]){
         primaryVel = -primaryVel;
         secondaryVel = -2;
     }
@@ -153,7 +159,7 @@ void BallClass::checkPaddleCollision(PaddleClass &paddle){
         primaryVel = -primaryVel;
         secondaryVel = 1;
     }
-    else if (pos >= paddle._paddlePos[4*delt+inc] && pos <= paddle._paddlePos[paddle._paddleLength-1]+1){
+    else if (pos >= paddle._paddlePos[4*delt+inc] && pos <= paddle._paddlePos[paddle._paddleLength-1]+paddleEnd){
         primaryVel = -primaryVel;
         secondaryVel = 2;
     }
