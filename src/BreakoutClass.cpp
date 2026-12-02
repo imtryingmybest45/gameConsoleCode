@@ -87,25 +87,25 @@ void BreakoutClass::moveBall(Adafruit_SSD1306 &display){
         }
     }
 
-    /*for (int i = 0; i < _numRows; i++){
-        for (int j = 0; j < _numCols; j++){
-            if (_blockArr[i][j][0] != 1000 || _blockArr[i][j][1] != 1000){
-                _spawnNewBoard = 0;
-                break;
+    for (int j = 0; j < _numLives-1; j++){
+        for (int x = _livesArr[j][0]-1; x <= _livesArr[j][0]; x++){
+            for (int y = _livesArr[j][1]-1; y <= _livesArr[j][1]; y++){
+                if (display.getPixel(x,y) == 0){
+                    display.drawPixel(x,y,SSD1306_WHITE);
+                }
             }
         }
-    }*/
+    }
+
 
     if (_numBlocks == 0){
         if (_ballYPos > display.height()/2){
             createBoard(display);
             _score = _score + 10*(_numRows*_numCols);
-            //_spawnNewBoard = 0;
             _numBlocks = _numRows*_numCols;
         }
     }
 
-    //_spawnNewBoard = 1;
     display.display();
 }
 
@@ -212,23 +212,36 @@ void BreakoutClass::drawBlock(Adafruit_SSD1306 &display, int xPos, int yPos, int
 }
 
 void BreakoutClass::checkCollisions(Adafruit_SSD1306 &display){
-    if (_ballXPos == 3 || _ballXPos + 1 == 3){
+
+    if (_ballYPos > display.height() || _ballXPos < 0 || _ballXPos > display.width()+1){
+        _numLives--;
+        if (_numLives > 0){
+            resetLaunch(display);
+        }
+        for (int x = _livesArr[_numLives-1][0]-1; x <= _livesArr[_numLives-1][0]; x++){
+            for (int y = _livesArr[_numLives-1][1]-1; y <= _livesArr[_numLives-1][1]; y++){
+                display.drawPixel(x, y, SSD1306_BLACK);
+            }
+        }
+        updateLives(display);
+        display.display();
+    }
+
+
+    if (_ballXPos <= 3){
         _ballXVel = 1;
     }
-    else if (_ballXPos == display.width()-2 || _ballXPos+1 == display.width()-2){
+
+    else if (_ballXPos >= display.width()-2){
         _ballXVel = -1;
     }
-    if (_ballYPos == 3 || _ballYPos-1 == 3){
+
+    if (_ballYPos <= 3){
         _ballYVel = 2;
     }
 
     checkPaddleCollision();
     checkBlockCollision(display);
-
-    if (_ballYPos > display.height()){
-        resetLaunch(display);
-        _numLives--;
-    }
 }
 
 void BreakoutClass::checkPaddleCollision(){
@@ -240,7 +253,7 @@ void BreakoutClass::checkPaddleCollision(){
         left = _paddleWidth - 5*delt;
         inc = ceil(left/2);
         if (_ballXPos >= _paddlePos[0]-1 && _ballXPos <= _paddlePos[delt+inc-1]){
-            _ballXVel = -1;
+            _ballXVel = -2;
             _ballYVel = -2;
         }
         else if (_ballXPos >= _paddlePos[delt+inc] && _ballXPos <= _paddlePos[2*delt+inc-1]){
@@ -256,55 +269,57 @@ void BreakoutClass::checkPaddleCollision(){
             _ballYVel = -2;
         }
         else if (_ballXPos >= _paddlePos[4*delt+inc] && _ballXPos <= _paddlePos[_paddleWidth-1]+2){
-            _ballXVel = 1;
+            _ballXVel = 2;
             _ballYVel = -2;
         }
     }
 }
 
 void BreakoutClass::checkBlockCollision(Adafruit_SSD1306& display){
+    int flag = 0;
     for (int i = _numRows; i >= 0; i--){
         for (int j = 0; j < _numCols; j++){
-            if (_ballXPos >= _blockArr[i][j][0] && _ballXPos <= _blockArr[i][j][0]+_blockWidth){
-                if (_ballYPos <= _blockArr[i][j][1]+1 && _ballYPos >= _blockArr[i][j][1]-1){
+            if (_ballXPos >= _blockArr[i][j][0] && _ballXPos <= _blockArr[i][j][0]+_blockWidth){ // second & third iteration
+                if (_ballYPos <= _blockArr[i][j][1]+1 && _ballYPos >= _blockArr[i][j][1]-1){ // first & second iteration
                     _ballYVel = -2;
                     if (display.getPixel(_blockArr[i][j][0],_blockArr[i][j][1])==1){
                         _numBlocks--;
                     }
                     drawBlock(display,_blockArr[i][j][0],_blockArr[i][j][1],0);
-                    _blockArr[i][j][0] = 1000;
-                    _blockArr[i][j][1] = 1000;
+                    flag = 1;
                 }
-                else if (_ballYPos <= _blockArr[i][j][1]+_blockHeight+1 && _ballYPos >= _blockArr[i][j][1]+_blockHeight){
+                else if (_ballYPos <= _blockArr[i][j][1]+_blockHeight+1 && _ballYPos >= _blockArr[i][j][1]+_blockHeight-1){ // second iteration
                     _ballYVel = 2;
                     if (display.getPixel(_blockArr[i][j][0],_blockArr[i][j][1])==1){
                         _numBlocks--;
                     }
                     drawBlock(display,_blockArr[i][j][0],_blockArr[i][j][1],0);
-                    _blockArr[i][j][0] = 1000;
-                    _blockArr[i][j][1] = 1000;
+                    flag = 1;
                 }
             }
 
-            if (_ballYPos <= _blockArr[i][j][1]+_blockHeight && _ballYPos >= _blockArr[i][j][1]){
+            if (_ballYPos <= _blockArr[i][j][1]+_blockHeight && _ballYPos >= _blockArr[i][j][1]){ // third iteration
                 if (_ballXPos >= _blockArr[i][j][0]-1 && _ballXPos <= _blockArr[i][j][0]+1){
                     _ballXVel = -1;
                     if (display.getPixel(_blockArr[i][j][0],_blockArr[i][j][1])==1){
                         _numBlocks--;
                     }
                     drawBlock(display,_blockArr[i][j][0],_blockArr[i][j][1],0);
-                    _blockArr[i][j][0] = 1000;
-                    _blockArr[i][j][1] = 1000;
+                    flag = 1;
                 }
-                else if (_ballXPos-1 <= _blockArr[i][j][0]+_blockWidth && _ballXPos-1 >= _blockArr[i][j][0]+_blockWidth-2){
+                else if (_ballXPos-1 <= _blockArr[i][j][0]+_blockWidth && _ballXPos-1 >= _blockArr[i][j][0]+_blockWidth-3){ // second iteration
                     _ballXVel = 1;
                     if (display.getPixel(_blockArr[i][j][0],_blockArr[i][j][1])==1){
                         _numBlocks--;
                     }
                     drawBlock(display,_blockArr[i][j][0],_blockArr[i][j][1],0);
-                    _blockArr[i][j][0] = 1000;
-                    _blockArr[i][j][1] = 1000;
+                    flag = 1;
                 }
+            }
+            if (flag == 1){
+                _blockArr[i][j][0] = 1000;
+                _blockArr[i][j][1] = 1000;
+                flag = 0;
             }
 
         }
@@ -326,7 +341,7 @@ void BreakoutClass::resetLaunch(Adafruit_SSD1306& display){
     }
     _ballYVel = -1;
     createPaddle(display);
-    createBall(display);
+    createBall(display); 
 }
 
 void BreakoutClass::displayScore(Adafruit_SSD1306 &display){
@@ -358,4 +373,24 @@ void BreakoutClass::restartGame(Adafruit_SSD1306 & display){
     _launchBall = 0;
     _score = 0;
     _numBlocks = _numRows*_numCols;
+}
+
+void BreakoutClass::updateLives(Adafruit_SSD1306& display){
+    for (int j = 0; j < _numLives-1; j++){
+        for (int x = _livesArr[j][0]-1; x <= _livesArr[j][0]; x++){
+            for (int y = _livesArr[j][1]-1; y <= _livesArr[j][1]; y++){
+                display.drawPixel(x, y, SSD1306_WHITE);
+            }
+        }
+    }
+}
+
+void BreakoutClass::populateLives(){
+    int xPos = _sideMargin-1;
+    int yPos = _display.height() - 4;
+    for (int j = 0; j < _maxLives-1; j++){
+        _livesArr[j][0] = xPos;
+        _livesArr[j][1] = yPos;
+        yPos = yPos-5;
+    }
 }
