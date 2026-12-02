@@ -7,11 +7,9 @@
 #include <string.h>
 #include <TextFunctions.h>
 #include <MenuClass.h>
-#include <PongClass.h>
 #include <PaddleClass.h>
 #include <BallClass.h>
 #include <SnakeClass.h>
-#include <BreakoutClass.h>
 #include <GameHarness.h>
 
 
@@ -76,7 +74,7 @@ GameHarness gameHarness(display);
 int onFlag = 1;
 int startGameFlag = 1;
 String winner;
-int physFlag = 0;
+int physFlag = 1;
 
 
 void setup()  {
@@ -184,9 +182,7 @@ void loop(){
             startGameFlag = 0;
        }
         else if (gameHarness._gameMode == "snake" && startGameFlag){
-            gameHarness.gameStartup(display);
-            snake.createSnake(display);
-            snake.spawnFood(display);
+            gameHarness.gameStartup(display, snake);
             startGameFlag = 0;
        }
        else if (gameHarness._gameMode == "breakout" && startGameFlag){
@@ -273,10 +269,9 @@ void loop(){
             gameHarness._gameMode = "menu";
             gameHarness.resetGame(display, pongBall, homePaddle, awayPaddle);
             gameHarness.resetGame(display, breakoutBall, breakoutPaddle);
+            gameHarness.resetGame(display, snake);
             delay(500);
             startGameFlag = 1;
-            snake._spawnFlag = 0;
-            snake._currentLength = snake._initialLength;
         }
         else{
             txtFuncs.drawCenteredText("Welcome to my gaming console.",display);
@@ -295,14 +290,14 @@ void loop(){
 
     else if (gameHarness._gameMode == "snake"){
         snake.moveSnake(display);
-        snake.checkFood(display);
-        snake.spawnFood(display);
+        gameHarness.checkFood(display, snake);
+        gameHarness.spawnFood(display, snake);
         if (snake._gameOver == 1){
             gameHarness._gameMode = "menu";
             menu._menuMode = 3;
             startGameFlag = 1;
-            snake.displayScore(display);
-            snake.restartGame(display);
+            gameHarness.updateScore(display);
+            gameHarness.resetGame(display, snake);
             menu.displayEndMenu(display);
         }
     }

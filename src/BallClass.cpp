@@ -81,7 +81,7 @@ void BallClass::moveBall(Adafruit_SSD1306 &display, PaddleClass &breakoutPaddle,
     if (_yPos >= breakoutPaddle._boardPos && _yPos <= breakoutPaddle._boardPos+1){
         checkPaddleCollision(breakoutPaddle);
     }
-    gameHarness.checkBlockCollision(display, *this);
+    checkBlockCollision(display, gameHarness);
     display.display();
 
 }
@@ -209,4 +209,55 @@ void BallClass::resetLaunch(Adafruit_SSD1306& display, PaddleClass &paddle){
     _prevYPos = _yPos;
     drawBall(display, "WHITE");
 
+}
+
+void BallClass::checkBlockCollision(Adafruit_SSD1306& display, GameHarness &gameHarness){
+    int flag = 0;
+    for (int i = gameHarness._numRows; i >= 0; i--){
+        for (int j = 0; j < gameHarness._numCols; j++){
+            if (_xPos >= gameHarness._blockArr[i][j][0] && _xPos <= gameHarness._blockArr[i][j][0]+gameHarness._blockWidth){ // second & third iteration
+                if (_yPos <= gameHarness._blockArr[i][j][1]+1 && _yPos >= gameHarness._blockArr[i][j][1]-1){ // first & second iteration
+                    _yVel = -2;
+                    if (display.getPixel(gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1])==1){
+                        gameHarness._numBlocks--;
+                    }
+                    gameHarness.drawBlock(display,gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1],"BLACK");
+                    flag = 1;
+                }
+                else if (_yPos <= gameHarness._blockArr[i][j][1]+gameHarness._blockHeight+1 && _yPos >= gameHarness._blockArr[i][j][1]+gameHarness._blockHeight-1){ // second iteration
+                    _yVel = 2;
+                    if (display.getPixel(gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1])==1){
+                        gameHarness._numBlocks--;
+                    }
+                    gameHarness.drawBlock(display,gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1],"BLACK");
+                    flag = 1;
+                }
+            }
+
+            if (_yPos <= gameHarness._blockArr[i][j][1]+gameHarness._blockHeight && _yPos >= gameHarness._blockArr[i][j][1]){ // third iteration
+                if (_xPos >= gameHarness._blockArr[i][j][0]-1 && _xPos <= gameHarness._blockArr[i][j][0]+1){
+                    _xVel = -1;
+                    if (display.getPixel(gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1])==1){
+                        gameHarness._numBlocks--;
+                    }
+                    gameHarness.drawBlock(display,gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1],"BLACK");
+                    flag = 1;
+                }
+                else if (_xPos-1 <= gameHarness._blockArr[i][j][0]+gameHarness._blockWidth && _xPos-1 >= gameHarness._blockArr[i][j][0]+gameHarness._blockWidth-3){ // second iteration
+                    _xVel = 1;
+                    if (display.getPixel(gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1])==1){
+                        gameHarness._numBlocks--;
+                    }
+                    gameHarness.drawBlock(display,gameHarness._blockArr[i][j][0],gameHarness._blockArr[i][j][1],"BLACK");
+                    flag = 1;
+                }
+            }
+            if (flag == 1){
+                gameHarness._blockArr[i][j][0] = 1000;
+                gameHarness._blockArr[i][j][1] = 1000;
+                flag = 0;
+            }
+
+        }
+    }
 }

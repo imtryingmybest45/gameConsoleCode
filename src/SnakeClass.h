@@ -8,6 +8,9 @@
 #include <Adafruit_SSD1306.h>
 #include <PaddleClass.h>
 #include <BallClass.h>
+#include <GameHarness.h>
+
+class GameHarness;
 
 class SnakeClass {
   private:
@@ -26,18 +29,15 @@ class SnakeClass {
     int _yVel = 0;
     int _cw = 0;
     int _counter = 0;
-    int _spawnFlag = 1;
-    int _eatFood = 0;
     int _dirCounter = 2;
     int _gameOver = 0;
     int _numWayPoints = 0;
-    int _foodPos[2][2][2];
 
 
     SnakeClass(Adafruit_SSD1306& display); 
 
     void gameStartup(Adafruit_SSD1306& display);
-    void createSnake(Adafruit_SSD1306& display);
+    void createSnake(Adafruit_SSD1306& display, GameHarness &gameHarness);
     void moveSnake(Adafruit_SSD1306& display);
     void changeDirection(int direction);
     void rotateClockwise(int c);
@@ -45,14 +45,11 @@ class SnakeClass {
     void assignVelocities();
     void rotateSegments();
     void decrementSnake(int c);
-    void spawnFood(Adafruit_SSD1306 &display);
-    void checkFood(Adafruit_SSD1306 &display);
     void increaseLength();
     void checkCollision(Adafruit_SSD1306 &display);
-    void restartGame(Adafruit_SSD1306 &display);
-    void displayScore(Adafruit_SSD1306 &display);
+    //void restartGame(Adafruit_SSD1306 &display);
+    //void displayScore(Adafruit_SSD1306 &display);
     void findNumWayPoints();
-   void generateFoodPosition(Adafruit_SSD1306 &display);
 }; 
 
 #endif

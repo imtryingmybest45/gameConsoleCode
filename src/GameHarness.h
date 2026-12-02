@@ -11,11 +11,13 @@
 #include <tuple>
 #include <TextFunctions.h>
 #include <MenuClass.h>
+#include <SnakeClass.h>
 
 class TextFunctions;
 class BallClass;
 class PaddleClass;
 class MenuClass;
+class SnakeClass;
 
 class GameHarness {
   private:
@@ -42,64 +44,11 @@ class GameHarness {
     int _numBlocks = _numRows*_numCols;
     int _livesArr[_maxLives-1][2];
     int _score = 0;
+    int _spawnFlag;
+    int _eatFood;
+    int _foodPos[2][2][2];
 
     GameHarness(Adafruit_SSD1306& display); 
-
-    template <typename... Args>
-    void gameStartup(Args&... args){
-
-        constexpr size_t count = sizeof...(args);
-        auto& display = std::get<0>(std::tie(args...));
-        TextFunctions txtFuncs(100, 5, 32, display);
-        
-        if constexpr (count==3){
-            auto& breakoutBall = std::get<1>(std::tie(args...));
-            auto& breakoutPaddle = std::get<2>(std::tie(args...));
-            display.clearDisplay();
-            display.setCursor(0, 0);
-            txtFuncs.drawCenteredText("Are you aready to play breakout?", display);
-            delay(1500);
-            display.clearDisplay();
-            breakoutPaddle.drawPaddle(display, 0, "WHITE");
-            breakoutBall._xPos = breakoutPaddle._paddlePos[breakoutPaddle._paddleLength/2];
-            breakoutBall._yPos = breakoutPaddle._boardPos-1;
-            breakoutBall._prevXPos = breakoutBall._xPos;
-            breakoutBall._prevYPos = breakoutBall._yPos;
-            breakoutBall.drawBall(display, "WHITE");
-            populateLives();
-            updateLives(display);
-            breakoutBall._launchBall = 0;
-            if (random(1,3) == 1){
-                breakoutBall._xVel = 1;
-            }
-            else{
-                breakoutBall._xVel = -1;
-            }
-            breakoutBall._yVel = -1;
-            createBreakoutBoard(display);
-            display.display();
-        }
-        else if constexpr (count==4){
-            auto& pongBall = std::get<1>(std::tie(args...));
-            auto& homePaddle = std::get<2>(std::tie(args...));
-            auto& awayPaddle = std::get<3>(std::tie(args...));
-            display.clearDisplay();
-            display.setCursor(0,0);
-            txtFuncs.drawCenteredText("Are you aready to play pong?",display);
-            delay(1500);
-            display.clearDisplay();
-            homePaddle.drawPaddle(display, 0, "WHITE");
-            awayPaddle.drawPaddle(display, 0, "WHITE");
-            pongBall.createBall(display);
-        }
-        else{
-            display.clearDisplay();
-            display.setCursor(0, 0);
-            txtFuncs.drawCenteredText("Are you aready to play snake?", display);
-            delay(1500);
-            display.clearDisplay();
-        }
-    };
 
     template <typename... Args>
     void resetMatch(Args&... args){
@@ -137,16 +86,23 @@ class GameHarness {
         display.display();
     }
 
+    void gameStartup(Adafruit_SSD1306& display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle);
+    void gameStartup(Adafruit_SSD1306& display, BallClass &breakoutBall, PaddleClass &breakoutPaddle);
+    void gameStartup(Adafruit_SSD1306& display, SnakeClass &snake);
     void createScoreboard(Adafruit_SSD1306& display);
     void createBreakoutBoard(Adafruit_SSD1306& display);
     void drawBlock(Adafruit_SSD1306& display, int xPos, int yPos, String color);
     void updateLives(Adafruit_SSD1306& display);
     void populateLives();
-    void checkBlockCollision(Adafruit_SSD1306& display, BallClass &ball);
     void updateScore(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle, MenuClass &menu, int &startGameFlag);
     void updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle, MenuClass &menu, int &startGameFlag);
+    void updateScore(Adafruit_SSD1306 &display);
     void resetGame(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle);
     void resetGame(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle);
+    void resetGame(Adafruit_SSD1306 &display, SnakeClass &snake);
+    void generateFoodPosition(Adafruit_SSD1306 &display, SnakeClass &snake);
+    void spawnFood(Adafruit_SSD1306 &display, SnakeClass &snake);
+    void checkFood(Adafruit_SSD1306 &display, SnakeClass &snake);
 
 };
 

@@ -123,8 +123,8 @@ void PaddleClass::drawPaddle(Adafruit_SSD1306 &display, int increment, String co
 }
 
 void PaddleClass::moveAwayPaddle(Adafruit_SSD1306 &display, BallClass &ball){
-    int startTracking = display.width()/2 - 25;
-    int endTracking = display.width()/2 + 40; //was +45
+    int startTracking = display.width()/2 - 25; // was -25
+    int endTracking = display.width()/2 + 40; //was +40
     if(ball._xVel > 0 && ball._xPos > startTracking && ball._xPos < endTracking){
         if ((ball._yPos - _paddlePos[_paddleLength/2])>0){
             movePaddleDown(display, 1);

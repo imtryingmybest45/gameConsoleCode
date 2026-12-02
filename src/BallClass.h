@@ -33,6 +33,7 @@ class BallClass {
     void checkPaddleCollision(PaddleClass &paddle);
     void redrawPaddle(Adafruit_SSD1306 &display, PaddleClass &paddle);
     void resetLaunch(Adafruit_SSD1306 &display, PaddleClass &paddle);
+    void checkBlockCollision(Adafruit_SSD1306& display, GameHarness &gameHarness);
 
     template <typename T>
     int sign(T val) {
