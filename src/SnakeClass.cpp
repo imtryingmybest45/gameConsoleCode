@@ -26,7 +26,7 @@ void SnakeClass::gameStartup(Adafruit_SSD1306 &display){
     display.clearDisplay();
 }
 
-void SnakeClass::createSnake(Adafruit_SSD1306 &display){
+void SnakeClass::createSnake(Adafruit_SSD1306 &display, GameHarness &gameHarness){
     _xVel = -1;
     _yVel = 0;
     _cw = 0;
@@ -56,7 +56,7 @@ void SnakeClass::createSnake(Adafruit_SSD1306 &display){
         }
     }
 
-    generateFoodPosition(display);
+    gameHarness.generateFoodPosition(display, *this);
 
     display.display();
     
@@ -332,58 +332,6 @@ void SnakeClass::decrementSnake(int c){
     _snakeInfo[1][c+1][4]--;
 }
 
-void SnakeClass::spawnFood(Adafruit_SSD1306 &display){
-
-    if (_spawnFlag == 1){
-        for (int i = 0; i < 2; i++){
-            for (int j = 0; j < 2; j++){
-                display.drawPixel(_foodPos[i][j][0],_foodPos[i][j][1],SSD1306_BLACK);
-            }
-        }
-
-        generateFoodPosition(display);
-
-
-        for (int i = 0; i < 2; i++){
-            for (int j = 0; j < 2; j++){
-                display.drawPixel(_foodPos[i][j][0],_foodPos[i][j][1],SSD1306_WHITE);
-            }
-        }
-        _spawnFlag = 0;
-    }
-
-    for (int i = 0; i < 2; i++){
-        for (int j =0; j < 2; j++){
-            if (display.getPixel(_foodPos[i][j][0],_foodPos[i][j][1])==0){
-                display.drawPixel(_foodPos[i][j][0],_foodPos[i][j][1],SSD1306_WHITE);
-            }
-        }
-    }
-
-}
-
-void SnakeClass::checkFood(Adafruit_SSD1306 &display){
-
-    _eatFood = 0;
-    for (int k = 0; k < 2; k++){
-        for (int i = 0; i < 2; i++){
-            for (int j = 0; j < 2; j++){
-                if (_foodPos[i][j][0] == _snakeInfo[k][0][0] && _foodPos[i][j][1] == _snakeInfo[k][0][1]){
-                    _eatFood = 1;
-                    break;
-                }
-            }
-        }
-    }
-    if (_eatFood == 1){
-        if (_currentLength < _MAX_COLUMNS-4){
-            increaseLength();
-        }
-        _score++;
-        _spawnFlag = 1;
-    }
-}
-
 void SnakeClass::increaseLength(){
 
     int xVel = _snakeInfo[0][_currentLength-1][2];
@@ -470,69 +418,11 @@ void SnakeClass::checkCollision(Adafruit_SSD1306 &display){
     }
 }
 
-void SnakeClass::displayScore(Adafruit_SSD1306 &display){
-    TextFunctions txtFuncs(100, 5, 32, display);
-    display.clearDisplay();
-    char result[25];
-    char arr1[] = "You scored ";
-    char buffer[7];
-    itoa(_score,buffer,10);
-    strcpy(result,arr1);
-    strcat(result,buffer);
-    txtFuncs.drawCenteredText(result,display);
-    delay(1500);
-    display.clearDisplay();
-    txtFuncs.drawCenteredText("Game Over",display);
-    delay(1500);
-    display.clearDisplay();
-}
-
-void SnakeClass::restartGame(Adafruit_SSD1306 &display){
-    _currentLength = _initialLength;
-    _spawnFlag = 1;
-    _eatFood = 0;
-    _dirCounter = 2;
-    _gameOver = 0;
-    _score = 0;
-}
-
 void SnakeClass::findNumWayPoints(){
     for (int i = 0; i < _MAX_WP_COLUMNS; i++){
         if (_wayPointInfo[2][i] == _wayPointInfo[3][i]){
             _numWayPoints = i;
             break;
-        }
-    }
-}
-
-void SnakeClass::generateFoodPosition(Adafruit_SSD1306 &display){
-    int flag = 1;
-    int xPos; int yPos;
-
-    xPos = random(3,display.width()-2);
-    yPos = random(3,display.height()-2);
-
-    while (flag == 1){
-        for (int i = 0; i < 2; i++){
-            for (int j = 0; j < _currentLength; j++){
-                if (xPos == _snakeInfo[i][j][0] && yPos == _snakeInfo[i][j][1]){
-                    flag = 1;
-                    xPos = random(3,display.width()-2);
-                    yPos = random(3,display.height()-2);
-                    Serial.println("recalculating");
-                    break;
-                }
-                else{
-                    flag = 0;
-                }
-            }
-        }
-    }
-
-    for (int i = 0; i < 2; i++){
-        for (int j = 0; j < 2; j++){
-            _foodPos[i][j][0] = xPos-j;
-            _foodPos[i][j][1] = yPos-i;
         }
     }
 }

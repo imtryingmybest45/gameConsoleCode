@@ -22,7 +22,6 @@ class TextFunctions {
     void getSubstring(char* target, int start, int len, size_t maxBuffSize);
     void drawCenteredText(char* text, Adafruit_SSD1306& display);
     void drawAlignedText(char* text, Adafruit_SSD1306& display);
-    //void displayMenu(Adafruit_SSD1306& display);
     void invertPixelRange(Adafruit_SSD1306 &display, int16_t x, int16_t y, int16_t width, int16_t height);
 };
 
