@@ -47,8 +47,6 @@ class SnakeClass {
     void decrementSnake(int c);
     void increaseLength();
     void checkCollision(Adafruit_SSD1306 &display);
-    //void restartGame(Adafruit_SSD1306 &display);
-    //void displayScore(Adafruit_SSD1306 &display);
     void findNumWayPoints();
 }; 
 

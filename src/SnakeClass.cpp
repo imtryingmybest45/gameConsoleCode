@@ -418,23 +418,6 @@ void SnakeClass::checkCollision(Adafruit_SSD1306 &display){
     }
 }
 
-/*void SnakeClass::displayScore(Adafruit_SSD1306 &display){
-    TextFunctions txtFuncs(100, 5, 32, display);
-    display.clearDisplay();
-    char result[25];
-    char arr1[] = "You scored ";
-    char buffer[7];
-    itoa(_score,buffer,10);
-    strcpy(result,arr1);
-    strcat(result,buffer);
-    txtFuncs.drawCenteredText(result,display);
-    delay(1500);
-    display.clearDisplay();
-    txtFuncs.drawCenteredText("Game Over",display);
-    delay(1500);
-    display.clearDisplay();
-}*/
-
 void SnakeClass::findNumWayPoints(){
     for (int i = 0; i < _MAX_WP_COLUMNS; i++){
         if (_wayPointInfo[2][i] == _wayPointInfo[3][i]){

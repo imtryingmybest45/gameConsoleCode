@@ -142,7 +142,7 @@ void GameHarness::resetGame(Adafruit_SSD1306 &display, BallClass &pongBall, Padd
 
 void GameHarness::resetGame(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle){
     _numLives = _maxLives;
-    _score = 0;
+    //_score = 0;
     _numBlocks = _numRows*_numCols;
     breakoutPaddle._paddleRangeMin = display.width()/2 - breakoutPaddle._paddleLength/2;
     breakoutPaddle._paddleRangeMax = display.width()/2 + breakoutPaddle._paddleLength/2;
@@ -166,10 +166,9 @@ void GameHarness::resetGame(Adafruit_SSD1306 &display, SnakeClass &snake){
     _eatFood = 0;
     snake._dirCounter = 2;
     snake._gameOver = 0;
-    _score = 0;
 }
 
-void GameHarness::updateScore(Adafruit_SSD1306 &display){
+void GameHarness::updateScore(Adafruit_SSD1306 &display, MenuClass &menu, char (&initials)[5][4][3], int (&highScores)[5][3]){
     TextFunctions txtFuncs(100, 5, 32, display);
     display.clearDisplay();
     char result[25];
@@ -181,12 +180,26 @@ void GameHarness::updateScore(Adafruit_SSD1306 &display){
     txtFuncs.drawCenteredText(result,display);
     delay(1500);
     display.clearDisplay();
-    txtFuncs.drawCenteredText("Game Over",display);
-    delay(1500);
-    display.clearDisplay();
+    if (_score <= highScores[4][1]){
+        txtFuncs.drawCenteredText("Game Over",display);
+        delay(1500);
+        display.clearDisplay();
+        _score = 0;
+        menu.displayEndMenu(display);
+    }
+    else{
+        txtFuncs.drawCenteredText("New Highscore!",display);
+        delay(1500);
+        display.clearDisplay();
+        menu._menuInd = 0;
+        for (int i = 0; i < 3; i++){
+            menu._initialsString[i] = 'A';
+        }
+        menu.dispSetInitials(display);
+    }
 }
 
-void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle, MenuClass &menu, int &startGameFlag){
+void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle, MenuClass &menu, int &startGameFlag, char (&initials)[5][4][3], int (&highScores)[5][3]){
         
     if (_numBlocks == 0){
         if (breakoutBall._yPos > display.height()/2){
@@ -212,7 +225,6 @@ void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &breakoutBall
 
     if (_numLives == 0){
         _gameMode = "menu";
-        menu._menuMode = 3;
         startGameFlag = 1;
         for (int i = 0; i < _numRows; i++){
             for (int j = 0; j < _numCols; j++){
@@ -232,17 +244,30 @@ void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &breakoutBall
         txtFuncs.drawCenteredText(result,display);
         delay(1500);
         display.clearDisplay();
-        txtFuncs.drawCenteredText("Game Over",display);
-        delay(1500);
-        display.clearDisplay();
-
-        resetGame(display, breakoutBall, breakoutPaddle);
-        populateLives();
-        menu.displayEndMenu(display);
+        if (_score <= highScores[4][2]){
+            txtFuncs.drawCenteredText("Game Over",display);
+            delay(1500);
+            display.clearDisplay();
+            resetGame(display, breakoutBall, breakoutPaddle);
+            _score = 0;
+            populateLives();
+            menu.displayEndMenu(display);
+        }
+        else{
+            txtFuncs.drawCenteredText("New Highscore!",display);
+            delay(1500);
+            display.clearDisplay();
+            menu._menuInd = 0;
+            for (int i = 0; i < 3; i++){
+                menu._initialsString[i] = 'A';
+            }
+            menu.dispSetInitials(display);
+            resetGame(display, breakoutBall, breakoutPaddle);
+        }
     }
 }
 
-void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle, MenuClass &menu, int &startGameFlag){
+void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle, MenuClass &menu, int &startGameFlag, char (&initials)[5][4][3], int (&highScores)[5][3]){
     TextFunctions txtFuncs(100, 5, 32, display);
     String winner;
     if (pongBall._xPos < 0 || pongBall._xPos > display.width()){
@@ -261,17 +286,31 @@ void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, Pa
         if(_homeScore == 7 || _awayScore == 7){
             if (_homeScore == 7){
                 txtFuncs.drawCenteredText("You win!",display);
+                _matchesWon++;
                 delay(1500);
+                resetGame(display, pongBall, homePaddle, awayPaddle);
+                menu.displayEndMenu(display);
             }
             else{
                 txtFuncs.drawCenteredText("You lose!",display);
                 delay(1500);
+                resetGame(display, pongBall, homePaddle, awayPaddle);
+                if (_matchesWon > highScores[4][0]){
+                    txtFuncs.drawCenteredText("New Highscore!",display);
+                    delay(1500);
+                    display.clearDisplay();
+                    menu._menuInd = 0;
+                    for (int i = 0; i < 3; i++){
+                        menu._initialsString[i] = 'A';
+                    }
+                    menu.dispSetInitials(display);
+                }
+                else{
+                    menu.displayEndMenu(display);
+                }
             }
-            resetGame(display, pongBall, homePaddle, awayPaddle);
             _gameMode = "menu";
             startGameFlag = 1;
-            menu._menuMode = 3;
-            menu.displayEndMenu(display);
         }
         else{
             resetMatch(display, pongBall, homePaddle, awayPaddle, winner);
@@ -360,4 +399,32 @@ void GameHarness::checkFood(Adafruit_SSD1306 &display, SnakeClass &snake){
         _score++;
         _spawnFlag = 1;
     }
+}
+
+void GameHarness::calcHighScoreInd(char (&initials)[5][4][3], int (&highScores)[5][3], MenuClass &menu){
+    int row = 0;
+    int tempVar = 0;
+    row = menu._gameMode;
+    if (row == 0){
+        _score = _matchesWon;
+    }
+    for (int i = 4; i >= 0; i--){
+        if (_score > highScores[i][row]){
+            _hsUpdateInd = i;
+        }
+    }
+    for (int i = 4; i >= _hsUpdateInd+1; i--){
+        tempVar = highScores[i-1][row];
+        highScores[i][row] = tempVar;
+        for (int j = 0; j < 3; j++){
+            tempVar = initials[i-1][j][row];
+            initials[i][j][row] = tempVar;
+        }
+    }
+    highScores[_hsUpdateInd][row] = _score;
+    for (int i = 0; i < 3; i++){
+        initials[_hsUpdateInd][i][row] = menu._initialsString[i];
+    }
+    _score = 0;
+    _matchesWon = 0;
 }

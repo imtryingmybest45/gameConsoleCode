@@ -47,6 +47,8 @@ class GameHarness {
     int _spawnFlag;
     int _eatFood;
     int _foodPos[2][2][2];
+    int _hsUpdateInd = 0;
+    int _matchesWon = 0;
 
     GameHarness(Adafruit_SSD1306& display); 
 
@@ -94,15 +96,16 @@ class GameHarness {
     void drawBlock(Adafruit_SSD1306& display, int xPos, int yPos, String color);
     void updateLives(Adafruit_SSD1306& display);
     void populateLives();
-    void updateScore(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle, MenuClass &menu, int &startGameFlag);
-    void updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle, MenuClass &menu, int &startGameFlag);
-    void updateScore(Adafruit_SSD1306 &display);
+    void updateScore(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle, MenuClass &menu, int &startGameFlag, char (&initials)[5][4][3], int (&highScores)[5][3]);
+    void updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle, MenuClass &menu, int &startGameFlag, char (&initials)[5][4][3], int (&highScores)[5][3]);
+    void updateScore(Adafruit_SSD1306 &display, MenuClass &menu, char (&initials)[5][4][3], int (&highScores)[5][3]);
     void resetGame(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle);
     void resetGame(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle);
     void resetGame(Adafruit_SSD1306 &display, SnakeClass &snake);
     void generateFoodPosition(Adafruit_SSD1306 &display, SnakeClass &snake);
     void spawnFood(Adafruit_SSD1306 &display, SnakeClass &snake);
     void checkFood(Adafruit_SSD1306 &display, SnakeClass &snake);
+    void calcHighScoreInd(char (&initials)[5][4][3], int (&highScores)[5][3], MenuClass &menu);
 
 };
 

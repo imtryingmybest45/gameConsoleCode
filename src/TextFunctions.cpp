@@ -131,10 +131,6 @@ void TextFunctions::drawCenteredText(char* text, Adafruit_SSD1306& display) {
     }
 
     display.display();
-    //delay(2000);
-
-    /*display.clearDisplay();
-    display.display();*/
 
 }
 
@@ -208,51 +204,8 @@ void TextFunctions::drawAlignedText(char* text, Adafruit_SSD1306& display) {
     }
 
     display.display();
-    /*delay(2000);
-
-    display.clearDisplay();
-    display.display();*/
 
 }
-
-/*void TextFunctions::displayMenu(Adafruit_SSD1306& display) {
-    int16_t x1, y1;
-    uint16_t w, h;
-    char messageList[3][15];
-    int widths[3];
-    int heights[3];
-    int totalSum = 0;
-    int SCREEN_WIDTH = display.width();
-    int SCREEN_HEIGHT = display.height();
-
-    strcpy(messageList[0],"Pong");
-    strcpy(messageList[1], "Snake");
-    strcpy(messageList[2], "Other Game");
-
-    for (int i = 0; i < 3; i++){
-        display.getTextBounds(messageList[i], 0, 0, &x1, &y1, &w, &h);
-        widths[i] = (SCREEN_WIDTH - w)/2;
-        heights[i] = h;
-    }
-
-    for (int i = 0; i < 3; i++){
-        totalSum += heights[i];
-    }
-
-    int startH = (SCREEN_HEIGHT - totalSum) / 2 + heights[1];
-    for (int i = 0; i < 3; i++){
-        display.setCursor(widths[i], startH);
-        display.print(messageList[i]);
-        startH = startH + heights[i];
-    }
-
-    display.setCursor(0,0);
-    drawAlignedText("Select which game you would like to play: ", display);
-    invertPixelRange(display, (SCREEN_WIDTH-widths[2])/2, (SCREEN_HEIGHT - totalSum) / 2 + heights[1] + heights[2], widths[2], heights[2]);
-
-    display.display();
-
-}*/
 
 void TextFunctions::invertPixelRange(Adafruit_SSD1306 &display, int16_t x, int16_t y, int16_t width, int16_t height) {
     // Loop through every pixel in the specified rectangular range
