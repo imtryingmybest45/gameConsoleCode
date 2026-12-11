@@ -61,6 +61,7 @@ int switchStateW = 0;
 int switchStateS = 0;
 int switchStateD = 0;
 int switchStatePower = 0;
+int prevSwitchStatePower = 0;
 TextFunctions txtFuncs(100, 5, 32, display);
 MenuClass menu(100, 5, 32, display);
 
@@ -74,8 +75,11 @@ SnakeClass snake(display);
 GameHarness gameHarness(display);
 int onFlag = 1;
 int startGameFlag = 1;
+int resumeGameFlag = 0;
 String winner;
-int physFlag = 0;
+int physFlag = 1;
+int powerCounter = 0;
+int threshold = 100000;
 
 char initials[5][4][3];
 int highScores[5][3];
@@ -130,13 +134,28 @@ void setup()  {
         }
     }
     else{
+        /*for (int k = 0; k < 3; k++){
+            for (int i = 0; i < 5; i++){
+                for (int j = 0; j < 4; j++){
+                    if (j == 3){
+                        initials[i][j][k] = '\0';
+                    }
+                    else{
+                        initials[i][j][k] = 'A';
+                    }
+                }
+                highScores[i][k] = 0;
+            }
+        }
+        EEPROM.put(charAddress,initials);
+        EEPROM.put(intAddress,highScores);*/
         EEPROM.get(charAddress, initials);
         EEPROM.get(intAddress, highScores);
     }
 
 }
 
-void menuFunc(MenuClass &menu, Adafruit_SSD1306 &display, GameHarness &gameHarness, char (&initials)[5][4][3], int (&highScores)[5][3]){
+void menuFunc(MenuClass &menu, Adafruit_SSD1306 &display, GameHarness &gameHarness, char (&initials)[5][4][3], int (&highScores)[5][3], int &startGameFlag, int &resumeGameFlag){
    if (menu._menuMode == 1){
         display.clearDisplay();
         menu.displayGameMenu(display);
@@ -161,7 +180,7 @@ void menuFunc(MenuClass &menu, Adafruit_SSD1306 &display, GameHarness &gameHarne
             menu.displayMenu(display);
         }
    }
-   else if (menu._menuMode == 3){
+   else if (menu._menuMode == 3 || menu._menuMode == 4){
         if (menu._endGameOption == 0){
             if (menu._gameMode == 0){
                 gameHarness._gameMode = "pong";
@@ -172,14 +191,20 @@ void menuFunc(MenuClass &menu, Adafruit_SSD1306 &display, GameHarness &gameHarne
             else if (menu._gameMode == 2){
                 gameHarness._gameMode = "breakout";
             }
+            if (menu._menuMode == 4){
+                resumeGameFlag = 1;
+                menu._menuMode = 3;
+            }
         }
         else{
+            startGameFlag = 1;
+            gameHarness._gameMode = "menu";
             display.clearDisplay();
-            gameHarness._matchesWon = 0;
+            gameHarness._score = 0;
             menu.displayMenu(display);
         }
    }
-   else if (menu._menuMode == 4 && menu._menuInd == 3){
+   else if (menu._menuMode == 5 && menu._menuInd == 3){
         gameHarness.calcHighScoreInd(initials, highScores, menu);
         EEPROM.put(charAddress, initials);
         EEPROM.put(intAddress, highScores);
@@ -202,22 +227,67 @@ void loop(){
     switchStatePower = digitalRead(26);
   }
 
+  if (switchStatePower == 1){
+    if(prevSwitchStatePower == 1){
+        powerCounter++;
+    }
+    else{
+        powerCounter = 0;
+    }
+  }
+
     if (switchStateV == 1){
-       menuFunc(menu, display, gameHarness, initials, highScores);
-       if (gameHarness._gameMode == "pong" && startGameFlag){
+      menuFunc(menu, display, gameHarness, initials, highScores, startGameFlag, resumeGameFlag);
+      if (gameHarness._gameMode == "pong"){
+        if (startGameFlag){
+            gameHarness.resetGame(display, pongBall, homePaddle, awayPaddle);
             gameHarness.gameStartup(display, pongBall, homePaddle, awayPaddle);
             startGameFlag = 0;
-       }
-        else if (gameHarness._gameMode == "snake" && startGameFlag){
+        }
+        else if (resumeGameFlag){
+            display.clearDisplay();
+            gameHarness.resumeGame(display, pongBall, homePaddle, awayPaddle);
+            display.display();
+            resumeGameFlag = 0;
+        }
+        else{
+            display.clearDisplay();
+            gameHarness._gameMode = "pause";
+            menu.displayPauseMenu(display);
+        }
+      }
+      else if (gameHarness._gameMode == "snake"){
+        if (startGameFlag){
+            gameHarness.resetGame(display, snake);
             gameHarness.gameStartup(display, snake);
             startGameFlag = 0;
-       }
-       else if (gameHarness._gameMode == "breakout" && startGameFlag){
+        }
+        else if (resumeGameFlag){
+            display.clearDisplay();
+            display.display();
+            resumeGameFlag = 0;
+        }
+        else{
+            display.clearDisplay();
+            gameHarness._gameMode = "pause";
+            menu.displayPauseMenu(display);
+        }
+      }
+      else if (gameHarness._gameMode == "breakout"){
+        if (startGameFlag){
+            gameHarness.resetGame(display, breakoutBall, breakoutPaddle);
             gameHarness.gameStartup(display, breakoutBall, breakoutPaddle);
             startGameFlag = 0;
-       }
-        else if (gameHarness._gameMode == "breakout"){
-           if (breakoutBall._launchBall == 0){
+        }
+        else if (resumeGameFlag){
+            display.clearDisplay();
+            gameHarness.drawBreakoutBoard(display);
+            breakoutPaddle.drawPaddle(display, 0, "WHITE");
+            display.display();
+            resumeGameFlag = 0;
+        }
+        else{
+             if (breakoutBall._launchBall == 0){
                 breakoutBall._launchBall = 1;
                 if (random(1,3) == 1){
                     breakoutBall._xVel = 1;
@@ -227,7 +297,13 @@ void loop(){
                 }
                 breakoutBall._yVel = -1;
             }
-       }
+            else{
+                display.clearDisplay();
+                gameHarness._gameMode = "pause";
+                menu.displayPauseMenu(display);
+            }
+        }
+      }
     }
 
     if (switchStateA == 1){
@@ -268,6 +344,10 @@ void loop(){
             }
             delay(300);
        }
+       else if (gameHarness._gameMode == "pause"){
+            menu.menuUp(display);
+            delay(300);
+       }
     }
 
     if (switchStateS == 1){
@@ -286,6 +366,10 @@ void loop(){
             else{
                 menu.menuDownLetter(display);
             }
+            delay(300);
+       }
+       else if (gameHarness._gameMode == "pause"){
+            menu.menuDown(display);
             delay(300);
        }
     }
@@ -311,49 +395,57 @@ void loop(){
     }
 
     if (switchStatePower == 1){
-        if (onFlag == 1){
+        if (powerCounter == threshold){
+            if (onFlag == 1){
             display.clearDisplay();
             display.display();
             onFlag = 0;
             gameHarness._gameMode = "menu";
-            gameHarness._matchesWon = 0;
+            gameHarness._score = 0;
             gameHarness.resetGame(display, pongBall, homePaddle, awayPaddle);
             gameHarness.resetGame(display, breakoutBall, breakoutPaddle);
             gameHarness.resetGame(display, snake);
             delay(500);
             startGameFlag = 1;
-        }
-        else{
-            txtFuncs.drawCenteredText("Welcome to my gaming console.",display);
-            delay(2000);
-            display.clearDisplay();
-            menu.displayMenu(display);
-            onFlag = 1;
-        }
-    }
-
-    if (gameHarness._gameMode == "pong"){
-        pongBall.moveBall(display, homePaddle, awayPaddle);
-        awayPaddle.moveAwayPaddle(display, pongBall);
-        gameHarness.updateScore(display, pongBall, homePaddle, awayPaddle, menu, startGameFlag, initials, highScores);
-    }
-
-    else if (gameHarness._gameMode == "snake"){
-        snake.moveSnake(display);
-        gameHarness.checkFood(display, snake);
-        gameHarness.spawnFood(display, snake);
-        if (snake._gameOver == 1){
-            gameHarness._gameMode = "menu";
-            startGameFlag = 1;
-            gameHarness.updateScore(display, menu, initials, highScores);
-            gameHarness.resetGame(display, snake);
+            resumeGameFlag = 0;
+            powerCounter = 0;
+            }
+            else{
+                txtFuncs.drawCenteredText("Welcome to my gaming console.",display);
+                delay(2000);
+                display.clearDisplay();
+                menu.displayMenu(display);
+                onFlag = 1;
+            }
         }
     }
 
-    else if (gameHarness._gameMode == "breakout"){
-        if (breakoutBall._launchBall == 1){
-            breakoutBall.moveBall(display, breakoutPaddle, gameHarness);
-            gameHarness.updateScore(display, breakoutBall, breakoutPaddle, menu, startGameFlag, initials, highScores);
+    else{
+        if (gameHarness._gameMode == "pong"){
+            pongBall.moveBall(display, homePaddle, awayPaddle);
+            awayPaddle.moveAwayPaddle(display, pongBall);
+            gameHarness.updateScore(display, pongBall, homePaddle, awayPaddle, menu, startGameFlag, initials, highScores);
+        }
+
+        else if (gameHarness._gameMode == "snake"){
+            snake.moveSnake(display);
+            gameHarness.checkFood(display, snake);
+            gameHarness.spawnFood(display, snake);
+            if (snake._gameOver == 1){
+                gameHarness._gameMode = "menu";
+                startGameFlag = 1;
+                gameHarness.updateScore(display, menu, initials, highScores);
+                gameHarness.resetGame(display, snake);
+            }
+        }
+
+        else if (gameHarness._gameMode == "breakout"){
+            if (breakoutBall._launchBall == 1){
+                breakoutBall.moveBall(display, breakoutPaddle, gameHarness);
+                gameHarness.updateScore(display, breakoutBall, breakoutPaddle, menu, startGameFlag, initials, highScores);
+            }
         }
     }
+
+    prevSwitchStatePower = switchStatePower;
 }

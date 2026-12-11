@@ -37,6 +37,7 @@ class MenuClass {
     void displayMenu(Adafruit_SSD1306& display);
     void displayGameMenu(Adafruit_SSD1306& display);
     void displayEndMenu(Adafruit_SSD1306& display);
+    void displayPauseMenu(Adafruit_SSD1306& display);
     void menuDown(Adafruit_SSD1306& display);
     void menuUp(Adafruit_SSD1306& display);
     void dispMenuOptions(Adafruit_SSD1306& display, char (&messageList)[5][_bufferLen], char (*dispMessage));

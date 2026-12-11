@@ -66,6 +66,8 @@ void GameHarness::gameStartup(Adafruit_SSD1306 &display, SnakeClass &snake){
     txtFuncs.drawCenteredText("Are you aready to play snake?", display);
     delay(1500);
     display.clearDisplay();
+    /*display.setCursor(5,5);
+    display.print(_score);*/
     snake.createSnake(display, *this);
     spawnFood(display, snake);
 }
@@ -83,6 +85,16 @@ void GameHarness::createBreakoutBoard(Adafruit_SSD1306 &display){
         }
         yPos = yPos + _blockHeight+1;
         xPos = startXPos;
+    }
+}
+
+void GameHarness::drawBreakoutBoard(Adafruit_SSD1306 &display){
+    for (int i = 0; i < _numRows; i++){
+        for (int j = 0; j < _numCols; j++){
+            if(_blockArr[i][j][0] < 1000){
+                drawBlock(display,_blockArr[i][j][0],_blockArr[i][j][1],"WHITE");
+            }
+        }
     }
 }
 
@@ -142,7 +154,6 @@ void GameHarness::resetGame(Adafruit_SSD1306 &display, BallClass &pongBall, Padd
 
 void GameHarness::resetGame(Adafruit_SSD1306 &display, BallClass &breakoutBall, PaddleClass &breakoutPaddle){
     _numLives = _maxLives;
-    //_score = 0;
     _numBlocks = _numRows*_numCols;
     breakoutPaddle._paddleRangeMin = display.width()/2 - breakoutPaddle._paddleLength/2;
     breakoutPaddle._paddleRangeMax = display.width()/2 + breakoutPaddle._paddleLength/2;
@@ -286,7 +297,7 @@ void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, Pa
         if(_homeScore == 7 || _awayScore == 7){
             if (_homeScore == 7){
                 txtFuncs.drawCenteredText("You win!",display);
-                _matchesWon++;
+                _score++;
                 delay(1500);
                 resetGame(display, pongBall, homePaddle, awayPaddle);
                 menu.displayEndMenu(display);
@@ -295,7 +306,7 @@ void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, Pa
                 txtFuncs.drawCenteredText("You lose!",display);
                 delay(1500);
                 resetGame(display, pongBall, homePaddle, awayPaddle);
-                if (_matchesWon > highScores[4][0]){
+                if (_score > highScores[4][0]){
                     txtFuncs.drawCenteredText("New Highscore!",display);
                     delay(1500);
                     display.clearDisplay();
@@ -321,9 +332,17 @@ void GameHarness::updateScore(Adafruit_SSD1306 &display, BallClass &pongBall, Pa
 void GameHarness::generateFoodPosition(Adafruit_SSD1306 &display, SnakeClass &snake){
     int flag = 1;
     int xPos; int yPos;
+    //int scoreSize = 0;
 
     xPos = random(3,display.width()-2);
     yPos = random(3,display.height()-2);
+
+    /*for (int i = 0; i < 25; i++){
+        if (_scorePos[i][0] == 0 && _scorePos[i][1]==0){
+            scoreSize = i;
+            break;
+        }
+    }*/
 
     while (flag == 1){
         for (int i = 0; i < 2; i++){
@@ -339,6 +358,19 @@ void GameHarness::generateFoodPosition(Adafruit_SSD1306 &display, SnakeClass &sn
                 }
             }
         }
+        /*if (flag == 0){
+            for (int i = 0; i < scoreSize; i++){
+                if (xPos == _scorePos[i][0] && yPos == _scorePos[i][1]){
+                    flag = 1;
+                    xPos = random(3,display.width()-2);
+                    yPos = random(3,display.height()-2);
+                    break;
+                }
+                else{
+                    flag = 0;
+                }
+            }
+        }*/
     }
 
     for (int i = 0; i < 2; i++){
@@ -367,6 +399,7 @@ void GameHarness::spawnFood(Adafruit_SSD1306 &display, SnakeClass &snake){
                 display.drawPixel(_foodPos[i][j][0],_foodPos[i][j][1],SSD1306_WHITE);
             }
         }
+        
         _spawnFlag = 0;
     }
 
@@ -397,17 +430,23 @@ void GameHarness::checkFood(Adafruit_SSD1306 &display, SnakeClass &snake){
             snake.increaseLength();
         }
         _score++;
+        /*for (int i = 0; i < 25; i++){
+            _scorePos[i][0] = 0;
+            _scorePos[i][1] = 0;
+        }
+        display.clearDisplay();
+        display.setCursor(5,5);
+        display.print(_score);*/
         _spawnFlag = 1;
     }
+
+    //getPixelsFromCanvas(display, 5, 5);
 }
 
 void GameHarness::calcHighScoreInd(char (&initials)[5][4][3], int (&highScores)[5][3], MenuClass &menu){
     int row = 0;
     int tempVar = 0;
     row = menu._gameMode;
-    if (row == 0){
-        _score = _matchesWon;
-    }
     for (int i = 4; i >= 0; i--){
         if (_score > highScores[i][row]){
             _hsUpdateInd = i;
@@ -426,5 +465,35 @@ void GameHarness::calcHighScoreInd(char (&initials)[5][4][3], int (&highScores)[
         initials[_hsUpdateInd][i][row] = menu._initialsString[i];
     }
     _score = 0;
-    _matchesWon = 0;
 }
+
+void GameHarness::resumeGame(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle){
+    homePaddle.drawPaddle(display, 0, "WHITE");
+    awayPaddle.drawPaddle(display, 0, "WHITE");
+    pongBall.drawBall(display, "WHITE");
+}
+
+/*void GameHarness::getPixelsFromCanvas(Adafruit_SSD1306 &display, int16_t startX, int16_t startY) {
+  // Create a 1-bit offscreen canvas (e.g., 32x32 pixels)
+  GFXcanvas1 canvas(20, 20);
+  canvas.setCursor(0, 0);
+  char buffer[7];
+  itoa(_score,buffer,10);
+  canvas.print(buffer);
+  int count = 0;
+  // Scan the canvas for active pixels (1 = drawn, 0 = empty)
+  for (int16_t y = 0; y < canvas.height(); y++) {
+    for (int16_t x = 0; x < canvas.width(); x++) {
+      if (canvas.getPixel(x, y)) {
+        int16_t actualX = startX + x;
+        int16_t actualY = startY + y;
+        _scorePos[count][0] = actualX;
+        _scorePos[count][1] = actualY;
+        if (display.getPixel(actualX,actualY)==0){
+            display.drawPixel(actualX,actualY, SSD1306_WHITE);
+        }
+        count++;
+      }
+    }
+  }
+}*/

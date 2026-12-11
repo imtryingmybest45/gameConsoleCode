@@ -48,7 +48,7 @@ class GameHarness {
     int _eatFood;
     int _foodPos[2][2][2];
     int _hsUpdateInd = 0;
-    int _matchesWon = 0;
+    //int _scorePos[25][2];
 
     GameHarness(Adafruit_SSD1306& display); 
 
@@ -106,6 +106,9 @@ class GameHarness {
     void spawnFood(Adafruit_SSD1306 &display, SnakeClass &snake);
     void checkFood(Adafruit_SSD1306 &display, SnakeClass &snake);
     void calcHighScoreInd(char (&initials)[5][4][3], int (&highScores)[5][3], MenuClass &menu);
+    void drawBreakoutBoard(Adafruit_SSD1306 &display);
+    void resumeGame(Adafruit_SSD1306 &display, BallClass &pongBall, PaddleClass &homePaddle, PaddleClass &awayPaddle);
+    //void getPixelsFromCanvas(Adafruit_SSD1306 &display, int16_t startX, int16_t startY);
 
 };
 

@@ -406,11 +406,11 @@ void SnakeClass::checkCollision(Adafruit_SSD1306 &display){
 
     for (int i = 0; i < 2; i++){
         for (int j = 0; j < 2; j++){ // Added xtra for loop to fix bug?, remove j and replace with 0 to change back
-            if (_snakeInfo[i][j][0] > display.width()+1 || _snakeInfo[i][j][0] < -1){
+            if (_snakeInfo[i][j][0] >= display.width()-1 || _snakeInfo[i][j][0] <= 0){
                 _gameOver = 1;
                 break;
             }
-            if (_snakeInfo[i][j][1] > display.height()+1 || _snakeInfo[i][j][1] < -1){
+            if (_snakeInfo[i][j][1] >= display.height()-1 || _snakeInfo[i][j][1] <= 0){
                 _gameOver = 1;
                 break;
             }

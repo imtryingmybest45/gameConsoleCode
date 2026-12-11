@@ -70,6 +70,24 @@ void MenuClass::displayEndMenu(Adafruit_SSD1306& display) {
 
 }
 
+void MenuClass::displayPauseMenu(Adafruit_SSD1306& display) {
+
+    char messageList[5][_bufferLen];
+    TextFunctions textFunc(100, 5, 32, display);
+    _menuInd = 0;
+    _endGameOption = 0;
+    _menuMode = 4;
+
+    strcpy(messageList[0],"Continue");
+    strcpy(messageList[1], "Go Home");
+    strcpy(messageList[2], "\0");
+    strcpy(messageList[3], "\0");
+    strcpy(messageList[4], "\0");
+
+    dispMenuOptions(display,messageList,"What do you want to do?");
+
+}
+
 void MenuClass::menuDown(Adafruit_SSD1306& display) {
 
     int startwidths[3];
@@ -79,7 +97,7 @@ void MenuClass::menuDown(Adafruit_SSD1306& display) {
     int menuSize = 3;
     TextFunctions textFunc(100, 5, 32, display);
 
-    if (_menuMode == 3){
+    if (_menuMode == 3 || _menuMode == 4){
         menuSize = 2;
     }
 
@@ -130,7 +148,7 @@ void MenuClass::menuUp(Adafruit_SSD1306& display) {
     int menuSize = 3;
     TextFunctions textFunc(100, 5, 32, display);
 
-    if (_menuMode == 3){
+    if (_menuMode == 3 || _menuMode == 4){
         menuSize = 2;
     }
 
@@ -364,7 +382,7 @@ void MenuClass::dispHighScores(Adafruit_SSD1306& display, char (&initials)[5][4]
 }
 
 void MenuClass::dispSetInitials(Adafruit_SSD1306& display){
-    _menuMode = 4;
+    _menuMode = 5;
     TextFunctions textFunc(100, 5, 32, display);
     int16_t x1, y1;
     uint16_t w, h;

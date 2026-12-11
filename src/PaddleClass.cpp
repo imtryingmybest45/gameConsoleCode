@@ -38,7 +38,7 @@ PaddleClass::PaddleClass(Adafruit_SSD1306& display, String paddleType): _display
 };
 
 void PaddleClass::movePaddleDown(Adafruit_SSD1306 &display, int increment) {
-    if (_paddlePos[_paddleLength-1] <= display.height()-2){
+    if (_paddlePos[_paddleLength-1] <= display.height()-4){
         drawPaddle(display, 0, "BLACK");
         drawPaddle(display, increment, "WHITE");
     }
